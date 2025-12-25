@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta charset="UTF-8" />
+    <title>SchedViz – CPU Scheduling Visualizer</title>
+
+    <p style="text-align: center; color: #555; margin-top: -8px">
+      Visual CPU Scheduling with Gantt Charts & Performance Metrics
+    </p>
+    <div
+      style="max-width: 800px; margin: 10px auto; color: #333; font-size: 14px"
+    >
+      <b>SchedViz</b> helps students understand and compare CPU scheduling
+      algorithms using accurate Gantt charts, waiting time, and turnaround time
+      calculations.
+    </div>
+
+    <style>
+        .hero {
+  text-align: center;
+  margin: 20px auto 30px;
+  max-width: 900px;
+  padding: 20px;
+  background: linear-gradient(135deg, #fefce8, #ffffff);
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+  animation: heroFade 0.9s ease-out;
+}
+
+.hero h1 {
+  font-size: 36px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #1e293b;
+}
+
+.hero .tagline {
+  font-size: 15px;
+  color: #475569;
+  line-height: 1.6;
+  align-items: center;
+}
+@keyframes heroFade {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+      :root {
+        /* Backgrounds */
+        --bg-main: #fdfcf9; /* warm white */
+        --bg-card: #ffffff;
+        --bg-header: #fff7ed; /* soft yellow-white */
+
+        /* Primary accents */
+        --primary: #3b82f6; /* soft blue */
+        --primary-light: #dbeafe;
+
+        --success: #22c55e; /* soft green */
+        --success-light: #dcfce7;
+
+        --secondary: #64748b; /* slate */
+        --secondary-light: #e2e8f0;
+
+        --danger: #ef4444;
+
+        /* Text */
+        --text-main: #0f172a;
+        --text-muted: #475569;
+
+        /* Shadows */
+        --shadow-soft: 0 6px 18px rgba(0, 0, 0, 0.08);
+        --shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.12);
+      }
+
+      footer {
+        margin-top: 40px;
+        padding: 20px;
+        text-align: center;
+        background: #0f172a;
+        color: #cbd5e1;
+        border-radius: 12px;
+      }
+
+      .card {
+        background: var(--card);
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 16px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+      }
+
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: var(--bg-main);
+        color: var(--text-main);
+        padding: 20px;
+      }
+
+      #topBar {
+        background: var(--bg-header);
+        padding: 18px 22px;
+        border-radius: 14px;
+        box-shadow: var(--shadow-soft);
+        margin-bottom: 20px;
+
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      #historyBtn {
+        background: #343a40;
+        color: white;
+        border: none;
+        padding: 8px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      #historyBtn:hover {
+        background: #212529;
+      }
+      #topBar h2 {
+        margin: 0;
+        font-size: 26px;
+      }
+      .tagline {
+        align-items: center;
+        margin-top: 4px;
+        color: var(--text-muted);
+        font-size: 14px;
+      }
+
+      h2 {
+        text-align: center;
+      }
+
+      input,
+      select {
+        background: var(--bg-card);
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 8px 10px;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+      }
+      button {
+        border: none;
+        padding: 10px 18px;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: var(--shadow-soft);
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-hover);
+      }
+
+      button:disabled {
+        background: #cbd5e1;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+      button.primary {
+        background: var(--primary-light);
+        color: #1d4ed8;
+      }
+
+      button.success {
+        background: var(--success-light);
+        color: #166534;
+      }
+
+      button.secondary {
+        background: var(--secondary-light);
+        color: #334155;
+      }
+
+      button.danger {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      @media (max-width: 600px) {
+        button,
+        select,
+        input {
+          width: 100%;
+          font-size: 16px;
+        }
+        input,
+select,
+button {
+  touch-action: manipulation;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+       
+
+        .row b {
+          margin-bottom: 4px;
+        }
+
+        
+        #topBar {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        #historyBtn {
+          align-self: flex-end;
+          margin-top: 6px;
+          width: auto;
+        }
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+
+      .cell {
+        width: 70px;
+        max-width: 100%;
+      }
+
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        background: white;
+      }
+
+      th {
+        background: #e2e8f0;
+        font-weight: 700;
+      }
+
+      th,
+      td {
+        padding: 10px;
+        text-align: right;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      td:first-child{
+        text-align: center;
+        font-weight: 600;
+      }
+      #gantt {
+        display: flex;
+        margin-top: 20px;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+
+      .block {
+        background: var(--primary-light);
+        color: #1e3a8a;
+        border-radius: 10px;
+        box-shadow: var(--shadow-soft);
+        font-weight: 600;
+      }
+
+      .page-break {
+        page-break-before: always;
+      }
+
+      #gantt,
+      #output,
+      #allResults {
+        page-break-inside: avoid;
+      }
+      /* PDF-safe layout */
+      .pdf-export #gantt {
+        display: block !important;
+      }
+      .pdf-export .block {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-width: 50px;
+        box-sizing: border-box;
+      }
+
+      .pdf-export table {
+        display: table !important;
+        width: 100%;
+      }
+
+      .pdf-export #allResults,
+      .pdf-export #output {
+        page-break-inside: auto;
+      }
+      .pdf-export body {
+        padding: 0 !important;
+      }
+
+      .pdf-export #pdfContent {
+        padding: 10px;
+        box-sizing: border-box;
+      }
+     
+
+      .pdf-export #pdfContent {
+        padding: 10px;
+        box-sizing: border-box;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="hero">
+  <h1>SchedViz</h1>
+  <p class="tagline">
+    SchedViz helps students understand and compare CPU scheduling algorithms
+    using accurate Gantt charts, waiting time, and turnaround time calculations.
+  </p>
+</div>
+
+      <button id="historyBtn" onclick="showHistory()">History</button>
+    </div>
+    <h2>CPU Scheduling Simulator</h2>
+
+    <div class="card">
+      <label>Number of Processes:</label>
+      <input type="number" id="n" min="1" max="8" />
+      <button onclick="createInputs()">Create</button>
+    </div>
+
+    <div id="inputs"></div>
+
+    <br />
+
+    <select id="algo">
+      <option value="fcfs">FCFS</option>
+      <option value="sjf_np">SJF (Non-Preemptive)</option>
+      <option value="sjf_p">SJF (Preemptive)</option>
+      <option value="pr_np">Priority (Non-Preemptive)</option>
+      <option value="pr_p">Priority (Preemptive)</option>
+      <option value="rr">Round Robin</option>
+    </select>
+
+    <input type="number" id="quantum" placeholder="Time Quantum (RR)" />
+
+    <br /><br />
+    <div id="actionButtons" style="display: none">
+      <button class="success" onclick="simulate()">Simulate</button>
+      <button class="primary" onclick="showAllGantts()">
+        Show Gantt for All
+      </button>
+      <button class="secondary" onclick="downloadPDF()">Download PDF</button>
+      <button class="danger" onclick="window.location.reload()">Refresh</button>
+    </div>
+
+    <div id="pdfContent">
+      <div id="gantt"></div>
+      <div id="allResults"></div>
+      <div id="output"></div>
+    </div>
+
+    <script>
+      // SchedViz – Visual CPU Scheduling Simulator
+      // Supports FCFS, SJF (P/NP), Priority (P/NP), Round Robin
+      function createInputs() {
+        const n = parseInt(document.getElementById("n").value);
+        const div = document.getElementById("inputs");
+        div.innerHTML = "";
+
+        for (let i = 0; i < n; i++) {
+          div.innerHTML += `
+      <div class="row">
+        <b>P${i + 1} : </b>
+        AT <input class="cell" id="at${i}" type="number">
+        BT <input class="cell" id="bt${i}" type="number">
+        PR <input class="cell" id="pr${i}" type="number">
+      </div>
+    `;
+        }
+
+        enableKeyboardNavigation();
+        document.querySelector(".cell")?.focus();
+        document.getElementById("actionButtons").style.display = "block";
+        document.getElementById("algo").disabled = false;
+      }
+
+      function enableKeyboardNavigation() {
+        const cells = Array.from(document.querySelectorAll(".cell"));
+
+        cells.forEach((cell, index) => {
+          cell.addEventListener("keydown", (e) => {
+            let nextIndex = null;
+
+            if (e.key === "ArrowRight") {
+              nextIndex = index + 1;
+            } else if (e.key === "ArrowLeft") {
+              nextIndex = index - 1;
+            } else if (e.key === "ArrowDown") {
+              nextIndex = index + 3;
+            } else if (e.key === "ArrowUp") {
+              nextIndex = index - 3;
+            } else if (e.key === "Enter") {
+              e.preventDefault();
+
+              if (index === cells.length - 1) {
+                if (cells.every((c) => c.value !== "")) {
+                  simulate();
+                } else {
+                  alert("Fill all inputs before running simulation.");
+                }
+                return;
+              }
+
+              nextIndex = index + 1;
+            } else {
+              return;
+            }
+
+            if (cells[nextIndex]) {
+              e.preventDefault();
+              cells[nextIndex].focus();
+            }
+          });
+        });
+      }
+
+      function readBaseData() {
+        const n = parseInt(document.getElementById("n").value);
+        const base = [];
+
+        for (let i = 0; i < n; i++) {
+          base.push({
+            id: i + 1,
+            at: +document.getElementById(`at${i}`).value,
+            bt: +document.getElementById(`bt${i}`).value,
+            pr: +document.getElementById(`pr${i}`).value,
+          });
+        }
+        return base;
+      }
+      function resetResultsOnly() {
+        document.getElementById("gantt").innerHTML = "";
+        document.getElementById("output").innerHTML = "";
+        document.getElementById("allResults").innerHTML = "";
+      }
+
+      function simulate() {
+        resetResultsOnly();
+
+        if (!document.querySelector(".cell")) {
+          alert("Create and fill process inputs first.");
+          return;
+        }
+
+        document.getElementById("allResults").innerHTML = "";
+
+        const algo = document.getElementById("algo").value;
+        const tq = +document.getElementById("quantum").value;
+
+        const base = readBaseData();
+        if (
+          base.some((p) => isNaN(p.at) || isNaN(p.bt) || p.at < 0 || p.bt <= 0)
+        ) {
+          alert(
+            "Arrival Time must be ≥ 0 and Burst Time must be > 0 for all processes."
+          );
+          return;
+        } //////
+        // 🔑 Priority validation ONLY for priority algorithms
+        if (algo === "pr_np" || algo === "pr_p") {
+          if (base.some((p) => isNaN(p.pr))) {
+            alert("Priority is required for Priority Scheduling algorithms.");
+            return;
+          }
+        }
+
+        let current = null;
+
+        const T = base.map((p) => ({
+          ...p,
+          rt: p.bt,
+          ct: 0,
+        }));
+
+        let time = 0;
+        let completed = 0;
+        const gantt = [];
+        if (algo === "rr") {
+          if (!tq || tq <= 0) {
+            alert("Time Quantum must be greater than 0");
+            return;
+          }
+
+          const result = runRoundRobin(base, tq);
+
+          drawGantt(result.gantt);
+          showTable(result.processes);
+
+          return;
+        }
+
+        while (completed < T.length) {
+          let cur = null;
+
+          if (algo === "sjf_np" || algo === "pr_np") {
+            if (current === null) {
+              const ready = T.filter((p) => p.at <= time && p.rt > 0);
+
+              if (ready.length > 0) {
+                if (algo === "sjf_np")
+                  current = ready.slice().sort((a, b) => a.bt - b.bt)[0];
+
+                if (algo === "pr_np")
+                  current = ready.slice().sort((a, b) => a.pr - b.pr)[0];
+              }
+            }
+
+            cur = current;
+          } else {
+            const ready = T.filter((p) => p.at <= time && p.rt > 0);
+
+            if (algo === "fcfs")
+              cur = ready.slice().sort((a, b) => a.at - b.at)[0];
+
+            if (algo === "sjf_p")
+              cur = ready.slice().sort((a, b) => a.rt - b.rt)[0];
+
+            if (algo === "pr_p")
+              cur = ready.slice().sort((a, b) => a.pr - b.pr)[0];
+          }
+
+          if (!cur) {
+            if (!gantt.length || gantt[gantt.length - 1].pid !== "IDLE")
+              gantt.push({ pid: "IDLE", start: time, end: time + 1 });
+            else gantt[gantt.length - 1].end++;
+
+            time++;
+            continue;
+          }
+
+          if (!gantt.length || gantt[gantt.length - 1].pid !== "P" + cur.id)
+            gantt.push({ pid: "P" + cur.id, start: time, end: time + 1 });
+          else gantt[gantt.length - 1].end++;
+
+          cur.rt--;
+          time++;
+
+          if (cur.rt === 0) {
+            cur.ct = time;
+            completed++;
+
+            if (algo === "sjf_np" || algo === "pr_np") {
+              current = null;
+            }
+          }
+        }
+
+        drawGantt(gantt);
+        showTable(T);
+        const stats = calculateStats(T);
+        saveToHistory(
+          document.getElementById("algo").selectedOptions[0].text,
+          readBaseData(),
+          stats.avgWT,
+          stats.avgTAT,
+          document.getElementById("algo").value === "rr"
+            ? +document.getElementById("quantum").value
+            : null
+        );
+      }
+
+      function runRoundRobin(baseProcesses, tq) {
+        const T = baseProcesses.map((p) => ({
+          id: p.id,
+          at: p.at,
+          bt: p.bt,
+          rt: p.bt,
+          ct: 0,
+        }));
+
+        let time = 0;
+        let completed = 0;
+        const n = T.length;
+        const queue = [];
+        const gantt = [];
+
+        while (completed < n) {
+          for (let p of T) {
+            if (p.at === time && p.rt > 0 && !queue.includes(p)) {
+              queue.push(p);
+            }
+          }
+
+          if (queue.length === 0) {
+            addGanttBlock(gantt, "IDLE", time, time + 1);
+            time++;
+            continue;
+          }
+
+          const cur = queue.shift();
+          const start = time;
+          const exec = Math.min(tq, cur.rt);
+
+          addGanttBlock(gantt, "P" + cur.id, start, start + exec);
+
+          time += exec;
+          cur.rt -= exec;
+
+          for (let p of T) {
+            if (
+              p.at > start &&
+              p.at <= time &&
+              p.rt > 0 &&
+              !queue.includes(p)
+            ) {
+              queue.push(p);
+            }
+          }
+
+          if (cur.rt > 0) {
+            queue.push(cur);
+          } else {
+            cur.ct = time;
+            completed++;
+          }
+        }
+
+        return { gantt, processes: T };
+      }
+      function runGenericWithGantt(algo, base) {
+        const T = base.map((p) => ({ ...p, rt: p.bt, ct: 0 }));
+
+        let time = 0,
+          completed = 0;
+        let current = null;
+        const gantt = [];
+
+        while (completed < T.length) {
+          let cur = null;
+
+          if (algo === "sjf_np" || algo === "pr_np") {
+            if (!current) {
+              const ready = T.filter((p) => p.at <= time && p.rt > 0);
+              if (ready.length) {
+                current =
+                  algo === "sjf_np"
+                    ? ready.slice().sort((a, b) => a.bt - b.bt)[0]
+                    : ready.slice().sort((a, b) => a.pr - b.pr)[0];
+              }
+            }
+            cur = current;
+          } else {
+            const ready = T.filter((p) => p.at <= time && p.rt > 0);
+            if (algo === "fcfs")
+              cur = ready.slice().sort((a, b) => a.at - b.at)[0];
+            if (algo === "sjf_p")
+              cur = ready.slice().sort((a, b) => a.rt - b.rt)[0];
+            if (algo === "pr_p")
+              cur = ready.slice().sort((a, b) => a.pr - b.pr)[0];
+          }
+
+          if (!cur) {
+            addGanttBlock(gantt, "IDLE", time, time + 1);
+            time++;
+            continue;
+          }
+
+          addGanttBlock(gantt, "P" + cur.id, time, time + 1);
+          cur.rt--;
+          time++;
+
+          if (cur.rt === 0) {
+            cur.ct = time;
+            completed++;
+            if (algo === "sjf_np" || algo === "pr_np") current = null;
+          }
+        }
+
+        return { gantt, processes: T };
+      }
+      function calculateStats(T) {
+        let totalWT = 0,
+          totalTAT = 0;
+
+        T.forEach((p) => {
+          const tat = p.ct - p.at;
+          const wt = tat - p.bt;
+          totalWT += wt;
+          totalTAT += tat;
+        });
+
+        return {
+          avgWT: (totalWT / T.length).toFixed(2),
+          avgTAT: (totalTAT / T.length).toFixed(2),
+        };
+      }
+      function renderGanttHTML(gantt) {
+        let html = `<div style="display:flex; flex-wrap:wrap;">`;
+
+        gantt.forEach((b) => {
+          html += `
+      <div class="block">
+        ${b.pid}<br>${b.start}–${b.end}
+      </div>
+    `;
+        });
+
+        html += `</div>`;
+        return html;
+      }
+
+      function drawGantt(gantt) {
+        const g = document.getElementById("gantt");
+        g.innerHTML = "";
+
+        gantt.forEach((b) => {
+          const d = document.createElement("div");
+          d.className = "block";
+          d.innerHTML = `${b.pid}<br>${b.start}–${b.end}`;
+          g.appendChild(d);
+        });
+      }
+
+      function showTable(T) {
+        let html = `<table>
+  <tr><th>Process</th><th>Arrival Time</th><th>Burst Time</th><th>Completion Time</th>
+<th>Waiting Time</th><th>Turn Around Time</th></tr>`;
+        let awt = 0,
+          atat = 0;
+
+        T.forEach((p) => {
+          const tat = p.ct - p.at;
+          const wt = tat - p.bt;
+          awt += wt;
+          atat += tat;
+          html += `<tr>
+      <td>P${p.id}</td><td> ${p.at}</td><td>${p.bt}</td>
+      <td>${p.ct}</td>
+
+      <td>${wt}</td><td>${tat}</td>
+    </tr>`;
+        });
+
+        html += `</table>
+  <b>Avg WT:</b> ${(awt / T.length).toFixed(2)} |
+  <b>Avg TAT:</b> ${(atat / T.length).toFixed(2)}`;
+
+        document.getElementById("output").innerHTML = html;
+      }
+      function addGanttBlock(gantt, pid, start, end) {
+        if (gantt.length === 0) {
+          gantt.push({ pid, start, end });
+          return;
+        }
+        const last = gantt[gantt.length - 1];
+        if (last.pid === pid && last.end === start) {
+          last.end = end;
+        } else {
+          gantt.push({ pid, start, end });
+        }
+      }
+
+      function showAllGantts() {
+        resetResultsOnly();
+
+        if (!document.querySelector(".cell")) {
+          alert("Create and fill process inputs first.");
+          return;
+        }
+
+        const base = readBaseData();
+        const tq = +document.getElementById("quantum").value || 2;
+
+        if (
+          base.some((p) => isNaN(p.at) || isNaN(p.bt) || p.at < 0 || p.bt <= 0)
+        ) {
+          alert(
+            "Arrival Time must be ≥ 0 and Burst Time must be > 0 for all processes."
+          );
+          return;
+        }
+
+        const algorithms = [
+          { key: "fcfs", name: "FCFS" },
+          { key: "sjf_np", name: "SJF (Non-Preemptive)" },
+          { key: "sjf_p", name: "SJF (Preemptive)" },
+          { key: "pr_np", name: "Priority (Non-Preemptive)" },
+          { key: "pr_p", name: "Priority (Preemptive)" },
+          { key: "rr", name: "Round Robin" },
+        ];
+
+        let minAvgWT = Infinity;
+        let bestMethod = "";
+        const results = [];
+
+        algorithms.forEach((a) => {
+          let result =
+            a.key === "rr"
+              ? runRoundRobin(base, tq)
+              : runGenericWithGantt(a.key, base);
+
+          const stats = calculateStats(result.processes);
+          const wt = parseFloat(stats.avgWT);
+          if (wt < minAvgWT) {
+            minAvgWT = wt;
+            bestMethod = a.name;
+          }
+
+          results.push({
+            name: a.name,
+            gantt: result.gantt,
+            processes: result.processes,
+            stats: stats,
+          });
+        });
+
+        let html = "";
+
+        results.forEach((r) => {
+          const highlight =
+            parseFloat(r.stats.avgWT) === minAvgWT
+              ? "style='background:#d4edda; padding:8px;'"
+              : "";
+
+          html += `
+  <div ${highlight}>
+    <h3>${r.name}</h3>
+    <h4>Gantt Chart</h4>
+${renderGanttHTML(r.gantt)}
+
+<h4>Process Table</h4>
+${generateTableHTML(r.processes)}
+
+<p>
+  <b>Avg WT:</b> ${r.stats.avgWT} |
+  <b>Avg TAT:</b> ${r.stats.avgTAT}
+</p>
+
+  </div>
+
+  <div class="page-break"></div>
+`;
+        });
+        html = document.getElementById("allResults").innerHTML = html;
+        document.getElementById("gantt").innerHTML = "";
+        document.getElementById("output").innerHTML = "";
+        const best = results
+          .filter((r) => parseFloat(r.stats.avgWT) === minAvgWT)
+          .map((r) => r.name)
+          .join(", ");
+
+        document.getElementById("allResults").innerHTML += `
+  <div style="margin-top:15px; padding:10px; background:#fff3cd;">
+    <b>Best Algorithm(s):</b> ${best}<br>
+    <small>Reason: Minimum Average Waiting Time (${minAvgWT})</small>
+  </div>
+`;
+        saveToHistory(
+          "All Algorithms Compared",
+          base,
+          minAvgWT.toFixed(2),
+          "-"
+        );
+      }
+      function generateTableHTML(T) {
+        let html = `
+    <table>
+      <tr>
+        <th>Process</th><th>Arrival Time</th><th>Burst Time</th><th>Completion Time</th>
+<th>Waiting Time</th><th>Turn Around Time</th>
+      </tr>
+  `;
+
+        T.forEach((p) => {
+          const tat = p.ct - p.at;
+          const wt = tat - p.bt;
+          html += `
+      <tr>
+        <td>P${p.id}</td>
+        <td>${p.at}</td>
+        <td>${p.bt}</td>
+        <td>${p.ct}</td>
+        <td>${wt}</td>
+        <td>${tat}</td>
+      </tr>
+    `;
+        });
+
+        html += `</table>`;
+        return html;
+      }
+
+      document.getElementById("algo").addEventListener("change", function () {
+        const q = document.getElementById("quantum");
+        if (this.value === "rr") {
+          q.disabled = false;
+          q.placeholder = "Time Quantum (RR)";
+        } else {
+          q.disabled = true;
+          q.value = "";
+          q.placeholder = "Only for Round Robin";
+        }
+      });
+
+      function showHistory() {
+        const history =
+          JSON.parse(localStorage.getItem("schedviz_history")) || [];
+
+        let html = `
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3>Simulation History</h3>
+      <button onclick="clearHistory()"
+  ${history.length === 0 ? "disabled" : ""}
+  style="background:#dc3545;color:white;border:none;
+         padding:6px 12px;border-radius:5px;
+         opacity:${history.length === 0 ? 0.5 : 1}">
+  Clear History
+</button>
+
+    </div>
+  `;
+
+        if (history.length === 0) {
+          document.getElementById("allResults").innerHTML =
+            "<p><b>No history available.</b></p>";
+          return;
+        }
+
+        html += `
+    <table>
+      <tr>
+        <th>Time</th>
+        <th>Algorithm</th>
+        <th>Processes</th>
+        <th>Avg WT</th>
+        <th>Avg TAT</th>
+      </tr>
+  `;
+
+        history.forEach((h) => {
+          html += `
+      <tr style="cursor:pointer"
+         onclick="loadFromHistory(${h.id})">
+        <td>${h.time}</td>
+        <td>${h.algorithm}</td>
+        <td>${h.processes}</td>
+        <td>${h.avgWT}</td>
+        <td>${h.avgTAT}</td>
+</tr>
+    `;
+        });
+
+        html += `</table>`;
+
+        document.getElementById("allResults").innerHTML = html;
+        document.getElementById("gantt").innerHTML = "";
+        document.getElementById("output").innerHTML = "";
+      }
+      function clearHistory() {
+        if (!confirm("Are you sure you want to clear all history?")) return;
+
+        localStorage.removeItem("schedviz_history");
+        showHistory();
+      }
+
+      function saveToHistory(
+        algoName,
+        baseData,
+        avgWT,
+        avgTAT,
+        quantum = null
+      ) {
+        const history =
+          JSON.parse(localStorage.getItem("schedviz_history")) || [];
+
+        history.unshift({
+          id: Date.now(),
+          time: new Date().toLocaleString(),
+          algorithm: algoName,
+          processes: baseData.length,
+          avgWT: avgWT,
+          avgTAT: avgTAT,
+          data: baseData,
+          quantum: quantum,
+        });
+
+        localStorage.setItem(
+          "schedviz_history",
+          JSON.stringify(history.slice(0, 10))
+        );
+      }
+      function loadFromHistory(id) {
+        const history =
+          JSON.parse(localStorage.getItem("schedviz_history")) || [];
+
+        const entry = history.find((h) => h.id === id);
+        if (!entry) return;
+
+        document.getElementById("n").value = entry.data.length;
+        createInputs();
+
+        entry.data.forEach((p, i) => {
+          document.getElementById(`at${i}`).value = p.at;
+          document.getElementById(`bt${i}`).value = p.bt;
+          document.getElementById(`pr${i}`).value = p.pr;
+        });
+
+        const algoSelect = document.getElementById("algo");
+        [...algoSelect.options].forEach((opt) => {
+          if (opt.text === entry.algorithm) {
+            algoSelect.value = opt.value;
+          }
+        });
+
+        if (entry.quantum !== null) {
+          document.getElementById("quantum").value = entry.quantum;
+        }
+
+        document.getElementById("allResults").innerHTML = "";
+
+        simulate();
+      }
+      function downloadPDF() {
+        const element = document.getElementById("pdfContent");
+
+        if (!element || element.innerHTML.trim() === "") {
+          alert("No results to export. Run a simulation first.");
+          return;
+        }
+
+        // 🔑 Enable PDF-safe layout
+        document.documentElement.classList.add("pdf-export");
+        document.body.classList.add("pdf-export");
+
+        const opt = {
+          margin: [10, 10, 10, 10], // top, left, bottom, right (IMPORTANT)
+
+          filename: "SchedViz_Result.pdf",
+
+          image: { type: "jpeg", quality: 0.98 },
+
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            scrollX: 0,
+            scrollY: 0,
+            windowWidth: element.scrollWidth,
+            windowHeight: element.scrollHeight,
+          },
+
+          jsPDF: {
+            unit: "mm",
+            format: "a4",
+            orientation: "portrait",
+          },
+
+          pagebreak: {
+            mode: ["css"],
+          },
+        };
+
+        html2pdf()
+          .set(opt)
+          .from(element)
+          .save()
+          .then(() => {
+            // 🔄 Restore normal layout
+            document.documentElement.classList.remove("pdf-export");
+            document.body.classList.remove("pdf-export");
+          });
+      }
+    </script>
+    <div class="card">
+      <h3>About SchedViz</h3>
+      <p>
+        <b>SchedViz</b> is an interactive CPU Scheduling Visualizer designed to
+        help students understand and compare OS scheduling algorithms.
+      </p>
+      <ul>
+        <li>Visual Gantt charts</li>
+        <li>Accurate WT & TAT calculation</li>
+        <li>Algorithm comparison</li>
+        <li>PDF export for academic reports</li>
+      </ul>
+    </div>
+
+    <footer>
+      <hr />
+      <p style="text-align: center; font-size: 12px; color: #777">
+        SchedViz • CPU Scheduling Visualizer <br />
+        Built for OS learning and academic use
+      </p>
+    </footer>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  </body>
+</html>
